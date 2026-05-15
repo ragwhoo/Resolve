@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum SubmissionStatus {
+  PASS
+  FAIL
+  ERROR
+}
+
+model User {
+  id             String         @id @default(cuid())
+  name           String?
+  email          String         @unique
+  hashedPassword String
+  role           Role           @default(USER)
+  createdAt      DateTime       @default(now())
+  courses        Course[]
+  videoProgress  VideoProgress[]
+  submissions    Submission[]
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  creatorId   String
+  creator     User     @relation(fields: [creatorId], references: [id], onDelete: Restrict)
+  createdAt   DateTime @default(now())
+  videos      Video[]
+
+  @@index([creatorId])
+}
+
+model Video {
+  id          String          @id @default(cuid())
+  courseId    String
+  course      Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  youtubeUrl  String
+  title       String
+  durationSec Int?
+  order       Int
+  createdAt   DateTime        @default(now())
+  progress    VideoProgress[]
+
+  @@index([courseId])
+  @@index([courseId, order])
+}
+
+model VideoProgress {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  videoId         String
+  video           Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  progress        Float    @default(0.0)
+  lastPositionSec Float    @default(0.0)
+  updatedAt       DateTime @updatedAt
+
+  @@unique([userId, videoId])
+  @@index([userId])
+  @@index([videoId])
+}
+
+model Problem {
+  id              String       @id @default(cuid())
+  title           String
+  description     String
+  difficulty      Difficulty   @default(EASY)
+  boilerplateCode String
+  language        String       @default("javascript")
+  testCases       String
+  createdAt       DateTime     @default(now())
+  submissions     Submission[]
+}
+
+model Submission {
+  id              String           @id @default(cuid())
+  userId          String
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problemId       String
+  problem         Problem          @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  code            String
+  language        String
+  status          SubmissionStatus
+  results         String
+  executionTimeMs Int?
+  createdAt       DateTime         @default(now())
+
+  @@index([userId])
+  @@index([problemId])
+}
