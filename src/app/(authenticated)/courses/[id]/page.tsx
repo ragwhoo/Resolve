@@ -44,38 +44,50 @@ export default async function CourseDetailPage({
         {course.description ?? "No description"}
       </p>
 
-      <h2 className="text-xl font-semibold mb-4">Videos</h2>
-      {course.videos.length === 0 ? (
-        <p className="text-gray-500">No videos in this course yet.</p>
-      ) : (
-        <ul className="space-y-3">
-          {course.videos.map((video, index) => {
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {course.videos.length === 0 ? (
+          <p className="text-gray-500 col-span-full">No videos in this course yet.</p>
+        ) : (
+          course.videos.map((video, index) => {
             const progress = video.progress[0]?.progress ?? 0;
-            const pct = Math.round(progress * 100);
+            const pct = Math.round(progress);
             return (
-              <li key={video.id}>
-                <Link
-                  href={`/courses/${course.id}/video/${video.id}`}
-                  className="block p-4 border rounded-lg hover:shadow transition-shadow"
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="font-medium">
-                      {index + 1}. {video.title}
-                    </span>
-                    <span className="text-sm text-gray-500">{pct}%</span>
+              <Link
+                key={video.id}
+                href={`/courses/${course.id}/video/${video.id}`}
+                className="block bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-blue-300 transition-all overflow-hidden group"
+              >
+                <div className="bg-gradient-to-br from-blue-500 to-blue-700 p-4 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+                    <svg className="w-6 h-6 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M8 5v14l11-7z"/>
+                    </svg>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
+                </div>
+                <div className="p-4">
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <span className="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full shrink-0">
+                      #{index + 1}
+                    </span>
+                    {pct > 0 && (
+                      <span className="text-xs font-medium text-gray-500 shrink-0">{pct}%</span>
+                    )}
+                  </div>
+                  <h3 className="font-medium text-sm text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2">
+                    {video.title}
+                  </h3>
+                  <div className="mt-3 w-full bg-gray-100 rounded-full h-1.5">
                     <div
-                      className="bg-blue-600 h-2 rounded-full transition-all"
+                      className="bg-blue-600 h-1.5 rounded-full transition-all duration-500"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                </Link>
-              </li>
+                </div>
+              </Link>
             );
-          })}
-        </ul>
-      )}
+          })
+        )}
+      </div>
     </div>
   );
 }

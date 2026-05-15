@@ -97,15 +97,15 @@ export default function ProblemSolvePage() {
               <div
                 key={i}
                 className={`p-3 rounded border text-sm ${
-                  r.pass
+                  r.passed
                     ? "bg-green-50 border-green-200"
                     : "bg-red-50 border-red-200"
                 }`}
               >
                 <div className="font-medium mb-1">
-                  {r.pass ? "✓" : "✗"} Test Case {i + 1}
+                  {r.passed ? "✓" : "✗"} Test Case {i + 1}
                 </div>
-                {!r.pass && (
+                {!r.passed && (
                   <div className="text-xs space-y-1">
                     {r.error ? (
                       <div className="text-red-600">Error: {r.error}</div>
@@ -114,13 +114,13 @@ export default function ProblemSolvePage() {
                         <div>
                           <span className="font-medium">Expected:</span>{" "}
                           <code className="bg-zinc-100 px-1 rounded">
-                            {r.expected}
+                            {r.expectedOutput}
                           </code>
                         </div>
                         <div>
                           <span className="font-medium">Actual:</span>{" "}
                           <code className="bg-zinc-100 px-1 rounded">
-                            {r.actual}
+                            {r.actualOutput}
                           </code>
                         </div>
                       </>
