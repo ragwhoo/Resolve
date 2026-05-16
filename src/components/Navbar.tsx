@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSession, signOut } from "next-auth/react";
+import { signOut } from "next-auth/react";
 
 const NAV_LINKS = [
   { href: "/dashboard", label: "Dashboard" },
@@ -10,20 +10,21 @@ const NAV_LINKS = [
   { href: "/problems", label: "Problems" },
 ];
 
-export default function Navbar() {
-  const pathname = usePathname();
-  const { data: session } = useSession();
+interface NavbarProps {
+  userName?: string | null;
+  isAdmin: boolean;
+}
 
-  const user = session?.user;
-  const isAdmin = user?.role === "ADMIN";
+export default function Navbar({ userName, isAdmin }: NavbarProps) {
+  const pathname = usePathname();
 
   return (
-    <header className="h-14 bg-white shadow-sm border-b border-zinc-200 flex items-center px-6 sticky top-0 z-50">
+    <header className="h-14 glass glass-glow border-b border-white/5 flex items-center px-6 sticky top-0 z-50">
       <Link
         href="/dashboard"
-        className="font-bold text-blue-600 text-lg mr-8 shrink-0"
+        className="flex items-center gap-2 font-bold text-ink text-lg mr-8 shrink-0"
       >
-        LMS
+        <img src="/lmslogo.png" alt="LMS" className="h-14 w-14" />
       </Link>
 
       <nav className="flex items-center gap-6 text-sm font-medium">
@@ -34,9 +35,9 @@ export default function Navbar() {
               key={link.href}
               href={link.href}
               className={
-                isActive
-                  ? "text-blue-600"
-                  : "text-zinc-600 hover:text-zinc-900"
+ isActive
+                    ? "text-ink"
+                    : "text-body hover:text-ink"
               }
             >
               {link.label}
@@ -47,9 +48,9 @@ export default function Navbar() {
           <Link
             href="/admin"
             className={
-              pathname.startsWith("/admin")
-                ? "text-blue-600"
-                : "text-zinc-600 hover:text-zinc-900"
+               pathname.startsWith("/admin")
+                ? "text-ink"
+                : "text-body hover:text-ink"
             }
           >
             Admin
@@ -58,12 +59,12 @@ export default function Navbar() {
       </nav>
 
       <div className="ml-auto flex items-center gap-4 text-sm">
-        {user?.name && (
-          <span className="text-zinc-700 font-medium">{user.name}</span>
+        {userName && (
+          <Link href="/profile" className="text-body-strong font-medium hover:text-ink transition-colors">{userName}</Link>
         )}
         <button
           onClick={() => signOut({ callbackUrl: "/" })}
-          className="text-zinc-500 hover:text-zinc-900 transition-colors"
+          className="text-body hover:text-ink transition-colors"
         >
           Sign Out
         </button>

@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Problem not found" }, { status: 404 });
   }
 
-  let testCases: { input: string; expected: string }[];
+  let testCases: { input: string; expectedOutput: string }[];
   try {
     testCases = JSON.parse(problem.testCases);
   } catch {
@@ -34,12 +34,12 @@ export async function POST(request: Request) {
     const { output, error, time } = await executeCode(code, language, tc.input);
     if (time !== null && time > maxTime) maxTime = time;
 
-    const pass = !error && output.trim() === tc.expected.trim();
+    const pass = !error && output.trim() === tc.expectedOutput.trim();
     if (!pass) allPassed = false;
 
     results.push({
       input: tc.input,
-      expected: tc.expected,
+      expected: tc.expectedOutput,
       actual: output,
       error,
       pass,

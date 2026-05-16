@@ -35,18 +35,21 @@ export default async function CourseDetailPage({
     <div>
       <Link
         href="/courses"
-        className="text-sm text-blue-600 hover:underline mb-4 inline-block"
+        className="text-sm text-ink hover:underline mb-4 inline-block"
       >
         &larr; Back to courses
       </Link>
+      {course.title.includes("Blind 75") && (
+        <img src="/banner.png" alt={course.title} className="w-full h-48 object-cover rounded-md mb-6" />
+      )}
       <h1 className="text-3xl font-bold mb-2">{course.title}</h1>
-      <p className="text-gray-600 mb-8">
+      <p className="text-body mb-8">
         {course.description ?? "No description"}
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {course.videos.length === 0 ? (
-          <p className="text-gray-500 col-span-full">No videos in this course yet.</p>
+          <p className="text-body col-span-full">No videos in this course yet.</p>
         ) : (
           course.videos.map((video, index) => {
             const progress = video.progress[0]?.progress ?? 0;
@@ -55,30 +58,26 @@ export default async function CourseDetailPage({
               <Link
                 key={video.id}
                 href={`/courses/${course.id}/video/${video.id}`}
-                className="block bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-blue-300 transition-all overflow-hidden group"
+                className="block glass-hover glass-glow rounded-md hover:border-ink/30 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group"
               >
-                <div className="bg-gradient-to-br from-blue-500 to-blue-700 p-4 flex items-center justify-center">
-                  <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
-                    <svg className="w-6 h-6 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M8 5v14l11-7z"/>
-                    </svg>
-                  </div>
+                <div className="bg-gradient-to-br from-white/5 to-transparent h-20 flex items-end p-4">
+                  <span className="text-3xl font-bold text-white/10 group-hover:text-white transition-all duration-500">{(index + 1).toString().padStart(2, "0")}</span>
                 </div>
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-2 mb-2">
-                    <span className="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full shrink-0">
+                    <span className="text-xs font-medium text-body-strong bg-hairline px-2 py-0.5 rounded-sm shrink-0">
                       #{index + 1}
                     </span>
                     {pct > 0 && (
-                      <span className="text-xs font-medium text-gray-500 shrink-0">{pct}%</span>
+                      <span className="text-xs font-medium text-body shrink-0">{pct}%</span>
                     )}
                   </div>
-                  <h3 className="font-medium text-sm text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2">
+                  <h3 className="font-medium text-sm text-ink transition-colors line-clamp-2">
                     {video.title}
                   </h3>
-                  <div className="mt-3 w-full bg-gray-100 rounded-full h-1.5">
+                  <div className="mt-3 w-full bg-hairline rounded-full h-1.5">
                     <div
-                      className="bg-blue-600 h-1.5 rounded-full transition-all duration-500"
+                      className="bg-ink h-1.5 rounded-full transition-all duration-500"
                       style={{ width: `${pct}%` }}
                     />
                   </div>

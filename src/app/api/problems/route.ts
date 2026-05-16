@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   const authError = requireAuth(user) ?? requireAdmin(user);
   if (authError) return authError;
 
-  const { title, description, difficulty, language, boilerplateCode, testCases } =
+  const { title, description, category, difficulty, language, boilerplateCode, testCases } =
     await request.json();
 
   if (!title) {
@@ -25,6 +25,7 @@ export async function POST(request: Request) {
     data: {
       title,
       description: description ?? "",
+      category: category ?? null,
       difficulty: difficulty ?? "EASY",
       language: language ?? "javascript",
       boilerplateCode: boilerplateCode ?? "",

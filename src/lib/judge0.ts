@@ -1,67 +1,53 @@
-const JUDGE0_URL = process.env.JUDGE0_URL || "http://localhost:2358";
+const RAPIDAPI_KEY = process.env.RAPIDAPI_KEY || "9c543ce567mshe6ffaa66c1d3d14p1e793ajsn5de347c39264";
+const ONE_COMPILER_URL = "https://onecompiler-apis.p.rapidapi.com/api/v1/run";
 
-const languageMap: Record<string, number> = {
-  javascript: 63,
-  python: 71,
-  java: 62,
-  cpp: 54,
+const langMap: Record<string, { api: string; file: string }> = {
+  java: { api: "java", file: "Main.java" },
+  javascript: { api: "nodejs", file: "index.js" },
+  python: { api: "python", file: "index.py" },
+  cpp: { api: "cpp", file: "index.cpp" },
 };
 
 export async function executeCode(code: string, language: string, stdin: string = "") {
-  const langId = languageMap[language];
-  if (!langId) {
+  const lang = langMap[language];
+  if (!lang) {
     return { output: "", error: `Unsupported language: ${language}`, time: null };
   }
 
-  let token: string;
   try {
-    const res = await fetch(`${JUDGE0_URL}/submissions?base64_encoded=false&wait=false`, {
+    const res = await fetch(ONE_COMPILER_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-rapidapi-host": "onecompiler-apis.p.rapidapi.com",
+        "x-rapidapi-key": RAPIDAPI_KEY,
+      },
       body: JSON.stringify({
-        source_code: code,
-        language_id: langId,
+        language: lang.api,
         stdin,
+        files: [{ name: lang.file, content: code }],
       }),
     });
+
     if (!res.ok) {
-      return { output: "", error: `Judge0 submission failed: ${res.status}`, time: null };
+      const msg = res.status === 401 || res.status === 403
+        ? "RapidAPI auth failed. Check your RAPIDAPI_KEY in .env"
+        : `OneCompiler API error: ${res.status}`;
+      return { output: "", error: msg, time: null };
     }
-    const body = await res.json();
-    token = body.token;
+
+    const result = await res.json();
+
+    if (result.error) {
+      return { output: result.stdout ?? "", error: result.error, time: result.executionTime ?? null };
+    }
+
+    return {
+      output: result.stdout ?? "",
+      error: result.stderr ?? "",
+      time: result.executionTime ?? null,
+    };
   } catch {
-    return { output: "", error: "Failed to connect to Judge0", time: null };
+    return { output: "", error: "Failed to connect to OneCompiler API. Check your internet.", time: null };
   }
-
-  const start = Date.now();
-  while (Date.now() - start < 15000) {
-    await new Promise((r) => setTimeout(r, 500));
-    try {
-      const res = await fetch(
-        `${JUDGE0_URL}/submissions/${token}?base64_encoded=false`,
-      );
-      if (!res.ok) continue;
-      const result = await res.json();
-
-      if (result.status && result.status.id >= 3) {
-        const time = result.time ? parseFloat(result.time) * 1000 : null;
-        if (result.status.id >= 4) {
-          return {
-            output: result.stdout ?? "",
-            error: result.stderr ?? result.compile_output ?? result.message ?? "Runtime error",
-            time,
-          };
-        }
-        return {
-          output: result.stdout ?? "",
-          error: "",
-          time,
-        };
-      }
-    } catch {
-      continue;
-    }
-  }
-
-  return { output: "", error: "Execution timed out", time: null };
 }

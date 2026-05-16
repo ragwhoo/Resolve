@@ -56,9 +56,10 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="flex flex-1 items-center justify-center bg-zinc-50 dark:bg-black px-4">
-      <div className="w-full max-w-sm bg-white dark:bg-zinc-900 rounded-xl shadow-lg p-8">
-        <h1 className="text-2xl font-bold text-center mb-6 text-zinc-900 dark:text-zinc-100">
+    <div className="flex flex-col flex-1 items-center justify-center px-4 page-enter gap-6">
+      <img src="/lmslogo.png" alt="LMS" className="h-32 w-32" />
+      <div className="w-full max-w-sm glass glass-glow shadow-lg shadow-black/20 rounded-md p-8">
+        <h1 className="text-3xl font-bold text-ink text-center mb-6">
           {mode === "signin" ? "Sign In" : "Sign Up"}
         </h1>
 
@@ -68,20 +69,20 @@ export default function AuthPage() {
         >
           {mode === "signup" && (
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+              <label htmlFor="name" className="block text-sm font-medium text-body-strong mb-1">
                 Name
               </label>
               <input
                 id="name"
                 name="name"
                 type="text"
-                className="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-lg bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-hairline rounded-sm bg-white/5 backdrop-blur-md text-ink placeholder:text-mute focus:outline-none focus:ring-1 focus:ring-ink"
               />
             </div>
           )}
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+            <label htmlFor="email" className="block text-sm font-medium text-body-strong mb-1">
               Email
             </label>
             <input
@@ -89,12 +90,12 @@ export default function AuthPage() {
               name="email"
               type="email"
               required
-              className="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-lg bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-hairline rounded-sm bg-white/5 backdrop-blur-md text-ink placeholder:text-mute focus:outline-none focus:ring-1 focus:ring-ink"
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+            <label htmlFor="password" className="block text-sm font-medium text-body-strong mb-1">
               Password
             </label>
             <input
@@ -102,29 +103,34 @@ export default function AuthPage() {
               name="password"
               type="password"
               required
-              className="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-lg bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-hairline rounded-sm bg-white/5 backdrop-blur-md text-ink placeholder:text-mute focus:outline-none focus:ring-1 focus:ring-ink"
             />
           </div>
 
           {error && (
-            <p className="text-red-500 text-sm">{error}</p>
+            <p className="text-body text-sm">{error}</p>
           )}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium rounded-lg transition-colors"
+            className="w-full py-2 px-4 bg-ink text-on-primary font-medium rounded-sm hover:opacity-90 disabled:opacity-60 transition-opacity"
           >
-            {loading ? "Loading..." : mode === "signin" ? "Sign In" : "Sign Up"}
+            {loading ? (
+              <span className="inline-flex items-center gap-2">
+                <span className="h-3.5 w-3.5 rounded-full border border-white/20 border-t-white/60 animate-[spin-slow_1s_linear_infinite]" />
+                Loading...
+              </span>
+            ) : mode === "signin" ? "Sign In" : "Sign Up"}
           </button>
         </form>
 
-        <p className="text-center text-sm text-zinc-500 mt-6">
+        <p className="text-center text-sm text-body mt-6">
           {mode === "signin" ? "Don't have an account?" : "Already have an account?"}{" "}
           <button
             type="button"
             onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(null); }}
-            className="text-blue-600 hover:underline font-medium"
+            className="text-ink hover:underline font-medium"
           >
             {mode === "signin" ? "Sign Up" : "Sign In"}
           </button>

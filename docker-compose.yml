@@ -7,46 +7,9 @@ services:
       - DATABASE_URL=file:/app/data/lms.db
       - NEXTAUTH_SECRET=dev-secret-change-in-production
       - NEXTAUTH_URL=http://localhost:3000
-      - JUDGE0_URL=http://judge0:2358
+      - RAPIDAPI_KEY=9c543ce567mshe6ffaa66c1d3d14p1e793ajsn5de347c39264
     volumes:
       - lms-data:/app/data
-    depends_on:
-      judge0:
-        condition: service_started
-
-  judge0:
-    image: judge0/judge0-ce:latest
-    ports:
-      - "2358:2358"
-    volumes:
-      - judge0-data:/var/lib/judge0
-    environment:
-      - JUDGE0_REDIS_HOST=redis
-      - JUDGE0_POSTGRES_HOST=postgres
-      - JUDGE0_POSTGRES_USER=judge0
-      - JUDGE0_POSTGRES_PASSWORD=judge0
-      - JUDGE0_POSTGRES_DB=judge0
-    depends_on:
-      redis:
-        condition: service_started
-      postgres:
-        condition: service_started
-
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-
-  postgres:
-    image: postgres:16-alpine
-    environment:
-      - POSTGRES_USER=judge0
-      - POSTGRES_PASSWORD=judge0
-      - POSTGRES_DB=judge0
-    volumes:
-      - postgres-data:/var/lib/postgresql/data
-    restart: unless-stopped
 
 volumes:
   lms-data:
-  judge0-data:
-  postgres-data:

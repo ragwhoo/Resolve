@@ -16,10 +16,18 @@ type Video = {
   order: number;
 };
 
+const CATEGORIES = [
+  "Arrays & Hashing", "Two Pointers", "Sliding Window", "Stack",
+  "Binary Search", "Linked List", "Trees", "Tries",
+  "Heap / Priority Queue", "Backtracking", "Graphs", "Intervals",
+  "Greedy", "Dynamic Programming", "Matrix", "Bit Manipulation", "Strings",
+];
+
 type Problem = {
   id: string;
   title: string;
   description: string;
+  category: string | null;
   difficulty: string;
   language: string;
   boilerplateCode: string;
@@ -48,18 +56,18 @@ export default function AdminPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Admin Panel</h1>
+      <h1 className="text-3xl font-bold mb-6">Admin Panel</h1>
 
-      <div className="flex gap-4 mb-6 border-b pb-2">
+      <div className="flex gap-4 mb-6 border-b border-hairline pb-2">
         <button
           onClick={() => setTab("courses")}
-          className={`pb-1 ${tab === "courses" ? "border-b-2 border-blue-600 font-semibold" : "text-gray-500"}`}
+          className={`pb-1 ${tab === "courses" ? "border-b-2 border-ink font-semibold" : "text-body"}`}
         >
           Courses
         </button>
         <button
           onClick={() => setTab("problems")}
-          className={`pb-1 ${tab === "problems" ? "border-b-2 border-blue-600 font-semibold" : "text-gray-500"}`}
+          className={`pb-1 ${tab === "problems" ? "border-b-2 border-ink font-semibold" : "text-body"}`}
         >
           Problems
         </button>
@@ -125,33 +133,33 @@ function CoursesTab({
   return (
     <div className="space-y-8">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <form onSubmit={addCourse} className="space-y-3 p-4 border rounded-lg">
+        <form onSubmit={addCourse} className="space-y-3 p-4 glass glass-glow rounded-md">
           <h2 className="font-semibold">Add Course</h2>
           <input
-            className="w-full border rounded p-2"
+            className="w-full border border-hairline rounded-sm p-2 bg-white/5 backdrop-blur-md text-ink placeholder:text-mute"
             placeholder="Title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
           />
           <textarea
-            className="w-full border rounded p-2"
+            className="w-full border border-hairline rounded-sm p-2 bg-white/5 backdrop-blur-md text-ink placeholder:text-mute"
             placeholder="Description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
           <button
             type="submit"
-            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+            className="bg-ink text-on-primary px-4 py-2 rounded-sm hover:opacity-90"
           >
             Add Course
           </button>
         </form>
 
-        <form onSubmit={addVideo} className="space-y-3 p-4 border rounded-lg">
+        <form onSubmit={addVideo} className="space-y-3 p-4 glass glass-glow rounded-md">
           <h2 className="font-semibold">Add Video</h2>
           <select
-            className="w-full border rounded p-2"
+            className="w-full border border-hairline rounded-sm p-2 bg-white/5 backdrop-blur-md text-ink"
             value={videoCourseId}
             onChange={(e) => setVideoCourseId(e.target.value)}
             required
@@ -164,14 +172,14 @@ function CoursesTab({
             ))}
           </select>
           <input
-            className="w-full border rounded p-2"
+            className="w-full border border-hairline rounded-sm p-2 bg-white/5 backdrop-blur-md text-ink placeholder:text-mute"
             placeholder="Video title"
             value={videoTitle}
             onChange={(e) => setVideoTitle(e.target.value)}
             required
           />
           <input
-            className="w-full border rounded p-2"
+            className="w-full border border-hairline rounded-sm p-2 bg-white/5 backdrop-blur-md text-ink placeholder:text-mute"
             placeholder="YouTube URL"
             value={youtubeUrl}
             onChange={(e) => setYoutubeUrl(e.target.value)}
@@ -179,7 +187,7 @@ function CoursesTab({
           />
           <button
             type="submit"
-            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+            className="bg-ink text-on-primary px-4 py-2 rounded-sm hover:opacity-90"
           >
             Add Video
           </button>
@@ -189,24 +197,24 @@ function CoursesTab({
       <div>
         <h2 className="font-semibold mb-3">Existing Courses</h2>
         {courses.length === 0 ? (
-          <p className="text-gray-500">No courses yet.</p>
+          <p className="text-body">No courses yet.</p>
         ) : (
           <ul className="space-y-3">
             {courses.map((course) => (
-              <li key={course.id} className="border rounded-lg p-4">
+              <li key={course.id} className="glass-hover glass-glow rounded-md p-4">
                 <div className="flex items-start justify-between">
                   <div>
                     <h3 className="font-medium">{course.title}</h3>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-body">
                       {course.description ?? "No description"}
                     </p>
-                    <p className="text-xs text-gray-400 mt-1">
+                    <p className="text-xs text-mute mt-1">
                       {course.videos?.length ?? 0} videos
                     </p>
                   </div>
                   <button
                     onClick={() => deleteCourse(course.id)}
-                    className="text-red-600 text-sm hover:underline"
+                    className="text-body text-sm hover:text-ink"
                   >
                     Delete
                   </button>
@@ -229,8 +237,9 @@ function ProblemsTab({
 }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [category, setCategory] = useState("");
   const [difficulty, setDifficulty] = useState("EASY");
-  const [language, setLanguage] = useState("javascript");
+  const [language, setLanguage] = useState("java");
   const [boilerplateCode, setBoilerplateCode] = useState("");
   const [testCases, setTestCases] = useState("[]");
 
@@ -242,6 +251,7 @@ function ProblemsTab({
       body: JSON.stringify({
         title,
         description,
+        category: category || null,
         difficulty,
         language,
         boilerplateCode,
@@ -251,8 +261,9 @@ function ProblemsTab({
     if (res.ok) {
       setTitle("");
       setDescription("");
+      setCategory("");
       setDifficulty("EASY");
-      setLanguage("javascript");
+      setLanguage("java");
       setBoilerplateCode("");
       setTestCases("[]");
       onRefresh();
@@ -267,25 +278,35 @@ function ProblemsTab({
 
   return (
     <div className="space-y-8">
-      <form onSubmit={addProblem} className="space-y-3 p-4 border rounded-lg max-w-xl">
+      <form onSubmit={addProblem} className="space-y-3 p-4 glass glass-glow rounded-md max-w-xl">
         <h2 className="font-semibold">Add Problem</h2>
         <input
-          className="w-full border rounded p-2"
+          className="w-full border border-hairline rounded-sm p-2 bg-white/5 backdrop-blur-md text-ink placeholder:text-mute"
           placeholder="Title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
         />
-        <textarea
-          className="w-full border rounded p-2"
-          placeholder="Description (markdown)"
+          <textarea
+            className="w-full border border-hairline rounded-sm p-2 bg-white/5 backdrop-blur-md text-ink placeholder:text-mute"
+            placeholder="Description (markdown)"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={4}
         />
+        <select
+          className="w-full border border-hairline rounded-sm p-2 bg-white/5 backdrop-blur-md text-ink"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        >
+          <option value="">No category</option>
+          {CATEGORIES.map((c) => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
         <div className="flex gap-3">
           <select
-            className="border rounded p-2 flex-1"
+            className="border border-hairline rounded-sm p-2 flex-1 bg-white/5 backdrop-blur-md text-ink"
             value={difficulty}
             onChange={(e) => setDifficulty(e.target.value)}
           >
@@ -294,33 +315,30 @@ function ProblemsTab({
             <option value="HARD">Hard</option>
           </select>
           <select
-            className="border rounded p-2 flex-1"
+            className="border border-hairline rounded-sm p-2 flex-1 bg-white/5 backdrop-blur-md text-ink"
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
           >
-            <option value="javascript">JavaScript</option>
-            <option value="python">Python</option>
             <option value="java">Java</option>
-            <option value="cpp">C++</option>
           </select>
         </div>
-        <textarea
-          className="w-full border rounded p-2 font-mono text-sm"
-          placeholder="Boilerplate code"
+          <textarea
+            className="w-full border border-hairline rounded-sm p-2 bg-white/5 backdrop-blur-md text-ink placeholder:text-mute font-mono text-sm"
+            placeholder="Boilerplate code"
           value={boilerplateCode}
           onChange={(e) => setBoilerplateCode(e.target.value)}
           rows={4}
         />
-        <textarea
-          className="w-full border rounded p-2 font-mono text-sm"
-          placeholder='Test cases JSON (e.g. [{"input": "5", "expected": "25"}])'
+          <textarea
+            className="w-full border border-hairline rounded-sm p-2 bg-white/5 backdrop-blur-md text-ink placeholder:text-mute font-mono text-sm"
+            placeholder='Test cases JSON (e.g. [{"input": "5", "expected": "25"}])'
           value={testCases}
           onChange={(e) => setTestCases(e.target.value)}
           rows={4}
         />
         <button
           type="submit"
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+          className="bg-ink text-on-primary px-4 py-2 rounded-sm hover:opacity-90"
         >
           Add Problem
         </button>
@@ -329,25 +347,26 @@ function ProblemsTab({
       <div>
         <h2 className="font-semibold mb-3">Existing Problems</h2>
         {problems.length === 0 ? (
-          <p className="text-gray-500">No problems yet.</p>
+          <p className="text-body">No problems yet.</p>
         ) : (
           <ul className="space-y-3">
             {problems.map((problem) => (
-              <li key={problem.id} className="border rounded-lg p-4">
+              <li key={problem.id} className="glass-hover glass-glow rounded-md p-4">
                 <div className="flex items-start justify-between">
                   <div>
                     <h3 className="font-medium">{problem.title}</h3>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-body">
                       {problem.difficulty} &middot; {problem.language}
+                      {problem.category ? <> &middot; {problem.category}</> : null}
                     </p>
-                    <p className="text-xs text-gray-400 mt-1">
+                    <p className="text-xs text-mute mt-1">
                       {problem.description.slice(0, 100)}
                       {problem.description.length > 100 ? "..." : ""}
                     </p>
                   </div>
                   <button
                     onClick={() => deleteProblem(problem.id)}
-                    className="text-red-600 text-sm hover:underline"
+                    className="text-body text-sm hover:text-ink"
                   >
                     Delete
                   </button>

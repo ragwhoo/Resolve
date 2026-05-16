@@ -81,6 +81,7 @@ model Problem {
   id              String       @id @default(cuid())
   title           String
   description     String
+  category        String?
   difficulty      Difficulty   @default(EASY)
   boilerplateCode String
   language        String       @default("javascript")
